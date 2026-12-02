@@ -1,0 +1,31 @@
+logger:
+  file:
+    path: /var/log/open5gs/smf.log
+  level: info
+global:
+  max:
+    ue: 64
+smf:
+  sbi:
+    server:
+      - address: 10.33.33.18
+        port: 7777
+    client:
+      scp:
+        - uri: http://10.33.33.11:7777
+  pfcp:
+    server:
+      - address: 10.33.33.18
+    client:
+      upf:
+        - address: 10.33.33.19
+  gtpu:
+    server:
+      - address: 10.33.33.18
+  session:
+    - subnet: 10.45.0.0/16
+      gateway: 10.45.0.1
+  dns:
+    - 8.8.8.8
+    - 1.1.1.1
+  mtu: 1400

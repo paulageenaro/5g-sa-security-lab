@@ -1,0 +1,181 @@
+# 5G SA Security Lab -- Open5GS core + UERANSIM RAN/UE
+# IP plan: see docs/00-setup.md. All traffic crosses bridge "br-5glab",
+# so a single tcpdump on the host sees N1/N2 (NGAP), N3 (GTP-U), N4 (PFCP)
+# and the SBI (HTTP/2) at the same time.
+
+x-open5gs: &open5gs
+  image: seclab/open5gs:v2.7.7
+  restart: unless-stopped
+  volumes:
+    - ./config/open5gs:/etc/open5gs:ro
+    - ./logs:/var/log/open5gs
+
+x-ueransim: &ueransim
+  image: seclab/ueransim:v3.2.7
+  volumes:
+    - ./config/ueransim:/etc/ueransim:ro
+
+services:
+  # ---------- build-only services (images shared by everything below) ----------
+  open5gs-image:
+    build: ./docker/open5gs
+    image: seclab/open5gs:v2.7.7
+    profiles: ["build"]
+  ueransim-image:
+    build: ./docker/ueransim
+    image: seclab/ueransim:v3.2.7
+    profiles: ["build"]
+
+  # ---------- subscriber database ----------
+  mongo:
+    image: mongo:6.0
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+      - ./scripts:/scripts:ro
+    networks:
+      lab: { ipv4_address: 10.33.33.2 }
+
+  # ---------- 5G core control plane ----------
+  nrf:
+    <<: *open5gs
+    command: open5gs-nrfd -c /etc/open5gs/nrf.yaml
+    networks: { lab: { ipv4_address: 10.33.33.10 } }
+  scp:
+    <<: *open5gs
+    command: open5gs-scpd -c /etc/open5gs/scp.yaml
+    depends_on: [nrf]
+    networks: { lab: { ipv4_address: 10.33.33.11 } }
+  ausf:
+    <<: *open5gs
+    command: open5gs-ausfd -c /etc/open5gs/ausf.yaml
+    depends_on: [scp]
+    networks: { lab: { ipv4_address: 10.33.33.12 } }
+  udm:
+    <<: *open5gs
+    command: open5gs-udmd -c /etc/open5gs/udm.yaml
+    depends_on: [scp]
+    networks: { lab: { ipv4_address: 10.33.33.13 } }
+  udr:
+    <<: *open5gs
+    command: open5gs-udrd -c /etc/open5gs/udr.yaml
+    depends_on: [scp, mongo]
+    networks: { lab: { ipv4_address: 10.33.33.14 } }
+  pcf:
+    <<: *open5gs
+    command: open5gs-pcfd -c /etc/open5gs/pcf.yaml
+    depends_on: [scp, mongo]
+    networks: { lab: { ipv4_address: 10.33.33.15 } }
+  nssf:
+    <<: *open5gs
+    command: open5gs-nssfd -c /etc/open5gs/nssf.yaml
+    depends_on: [scp]
+    networks: { lab: { ipv4_address: 10.33.33.16 } }
+  bsf:
+    <<: *open5gs
+    command: open5gs-bsfd -c /etc/open5gs/bsf.yaml
+    depends_on: [scp]
+    networks: { lab: { ipv4_address: 10.33.33.17 } }
+  smf:
+    <<: *open5gs
+    command: open5gs-smfd -c /etc/open5gs/smf.yaml
+    depends_on: [scp, upf]
+    networks: { lab: { ipv4_address: 10.33.33.18 } }
+  amf:
+    <<: *open5gs
+    command: open5gs-amfd -c /etc/open5gs/amf.yaml
+    depends_on: [scp, ausf, udm, udr, pcf, nssf, bsf, smf]
+    networks: { lab: { ipv4_address: 10.33.33.20 } }
+
+  # ---------- 5G core user plane ----------
+  upf:
+    <<: *open5gs
+    command: upf-entrypoint.sh
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    sysctls:
+      net.ipv4.ip_forward: 1
+    networks: { lab: { ipv4_address: 10.33.33.19 } }
+
+  # ---------- RAN + UEs (UERANSIM) ----------
+  gnb:
+    <<: *ueransim
+    command: nr-gnb -c /etc/ueransim/gnb.yaml
+    restart: unless-stopped
+    depends_on: [amf]
+    networks: { lab: { ipv4_address: 10.33.33.30 } }
+
+  ue:
+    <<: *ueransim
+    command: nr-ue -c /etc/ueransim/ue.yaml
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    depends_on: [gnb]
+    networks: { lab: { ipv4_address: 10.33.33.40 } }
+
+  ue-suci:          # Scenario 03
+    <<: *ueransim
+    command: nr-ue -c /etc/ueransim/ue-suci.yaml
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    profiles: ["suci"]
+    networks: { lab: { ipv4_address: 10.33.33.41 } }
+
+  ue-rogue:         # Scenario 04a
+    <<: *ueransim
+    command: nr-ue -c /etc/ueransim/ue-rogue.yaml
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    profiles: ["attacks"]
+    networks: { lab: { ipv4_address: 10.33.33.42 } }
+
+  ue-wrongkey:      # Scenario 04b
+    <<: *ueransim
+    command: nr-ue -c /etc/ueransim/ue-wrongkey.yaml
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    profiles: ["attacks"]
+    networks: { lab: { ipv4_address: 10.33.33.43 } }
+
+  ue-ntn:           # Scenario 06 -- run via scripts/ntn-delay.sh
+    <<: *ueransim
+    command: nr-ue -c /etc/ueransim/ue-ntn.yaml
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    profiles: ["ntn"]
+    networks: { lab: { ipv4_address: 10.33.33.44 } }
+
+  # ---------- attacker foothold inside the core network (Scenario 05) ----------
+  attacker:
+    image: seclab/open5gs:v2.7.7
+    command: sleep infinity
+    profiles: ["attacks"]
+    volumes:
+      - ./scripts:/scripts:ro
+    networks: { lab: { ipv4_address: 10.33.33.66 } }
+
+  # ---------- packet capture on the lab bridge ----------
+  capture:
+    image: seclab/open5gs:v2.7.7
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW]
+    profiles: ["capture"]
+    volumes:
+      - ./captures:/captures
+    command: >
+      sh -c 'tcpdump -i br-5glab -s 0 -U
+      -w /captures/$${CAPTURE_NAME:-capture}-$$(date +%Y%m%d-%H%M%S).pcap'
+    environment:
+      - CAPTURE_NAME
+
+networks:
+  lab:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-5glab
+    ipam:
+      config:
+        - subnet: 10.33.33.0/24
+
+volumes:
+  mongo-data:

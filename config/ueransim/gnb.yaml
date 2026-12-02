@@ -1,0 +1,15 @@
+# UERANSIM gNB -- see docs/00-setup.md for the IP plan
+mcc: '001'
+mnc: '01'
+nci: '0x000000010'   # NR Cell Identity (36-bit)
+idLength: 32         # gNB ID length in bits
+tac: 1
+linkIp: 10.33.33.30  # simulated radio link (UDP/4997) -> UEs
+ngapIp: 10.33.33.30  # N2 (NGAP over SCTP) -> AMF
+gtpIp: 10.33.33.30   # N3 (GTP-U) -> UPF
+amfConfigs:
+  - address: 10.33.33.20
+    port: 38412
+slices:
+  - sst: 1
+ignoreStreamIds: true

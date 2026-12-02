@@ -1,0 +1,15 @@
+logger:
+  file:
+    path: /var/log/open5gs/ausf.log
+  level: info
+global:
+  max:
+    ue: 64
+ausf:
+  sbi:
+    server:
+      - address: 10.33.33.12
+        port: 7777
+    client:
+      scp:
+        - uri: http://10.33.33.11:7777

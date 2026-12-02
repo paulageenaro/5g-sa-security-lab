@@ -1,0 +1,5 @@
+# Scripts and configs run inside Linux containers: always LF.
+* text=auto eol=lf
+*.pcap binary
+*.pcapng binary
+*.png binary

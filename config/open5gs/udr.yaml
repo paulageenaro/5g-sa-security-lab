@@ -1,0 +1,16 @@
+db_uri: mongodb://10.33.33.2/open5gs
+logger:
+  file:
+    path: /var/log/open5gs/udr.log
+  level: info
+global:
+  max:
+    ue: 64
+udr:
+  sbi:
+    server:
+      - address: 10.33.33.14
+        port: 7777
+    client:
+      scp:
+        - uri: http://10.33.33.11:7777

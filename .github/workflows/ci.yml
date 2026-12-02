@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck
+        run: shellcheck -S warning scripts/*.sh docker/open5gs/upf-entrypoint.sh
+      - name: YAML syntax
+        run: |
+          python3 -c "
+          import glob, sys, yaml
+          for f in glob.glob('config/**/*.yaml', recursive=True) + ['docker-compose.yml']:
+              yaml.safe_load(open(f)); print('ok', f)
+          "
+      - name: Compose file
+        run: docker compose --profile '*' config -q
+      - name: JS syntax (subscribers)
+        run: node --check scripts/subscribers.js
+
+  e2e:
+    needs: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load SCTP
+        run: |
+          sudo modprobe sctp || {
+            sudo apt-get update && sudo apt-get install -y "linux-modules-extra-$(uname -r)"
+            sudo modprobe sctp
+          }
+          lsmod | grep sctp
+      - name: Setup (folders + SUCI keys)
+        run: |
+          mkdir -p logs captures
+          ./scripts/gen-hnet-keys.sh
+      - name: Build images
+        run: docker compose --profile build build
+      - name: Start core + gNB
+        run: |
+          make up
+          sleep 15
+          docker compose ps
+      - name: Provision subscribers
+        run: make provision
+      - name: Smoke test
+        run: make test
+      - name: Collect logs
+        if: always()
+        run: |
+          docker compose --profile '*' ps -a > logs/ps.txt || true
+          docker compose --profile '*' logs --no-color > logs/compose.txt 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-logs
+          path: logs/
+      - name: Tear down
+        if: always()
+        run: docker compose --profile '*' down -v

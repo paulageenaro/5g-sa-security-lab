@@ -1,0 +1,15 @@
+logger:
+  file:
+    path: /var/log/open5gs/bsf.log
+  level: info
+global:
+  max:
+    ue: 64
+bsf:
+  sbi:
+    server:
+      - address: 10.33.33.17
+        port: 7777
+    client:
+      scp:
+        - uri: http://10.33.33.11:7777
