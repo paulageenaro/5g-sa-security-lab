@@ -20,17 +20,17 @@ The script:
 3. *(optional)* **Registers a fake UDM** at the attacker IP.
 4. Re-runs discovery: is the fake UDM now offered to legitimate consumers?
 
-> Pre-validated by the author: with this config the NRF answered `HTTP 201` to the fake registration and returned the attacker IP in UDM discovery results. Reproduce it and record your own evidence.
+> Pre-validated by the author: with this config the NRF answered `HTTP 201` to the fake registration and returned the attacker IP in UDM discovery results. Evidence from the reference run is pending.
 
 ## Record
 
 | Check | Result | Evidence (frame # / output) |
 |-------|--------|-----------------------------|
-| NF inventory obtainable without credentials | | |
-| Profiles leak IPs, PLMN, allowed NF types | | |
-| Fake NF registration accepted (HTTP code) | | |
-| Fake NF returned by discovery | | |
-| Does the fake NF survive heartbeat expiry? | | |
+| NF inventory obtainable without credentials | – | – |
+| Profiles leak IPs, PLMN, allowed NF types | – | – |
+| Fake NF registration accepted (HTTP code) | – | – |
+| Fake NF returned by discovery | – | – |
+| Does the fake NF survive heartbeat expiry? | – | – |
 
 Clean up: the script prints a `DELETE` command for the fake instance.
 

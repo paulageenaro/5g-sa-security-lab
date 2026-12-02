@@ -25,10 +25,10 @@ Filter `nas-5gs.mm.message_type == 0x41` (Registration Request) and expand *5GS 
 
 | | ue (scheme 0) | ue-suci (Profile A) |
 |---|---|---|
-| Protection scheme ID on the wire | | |
-| MSIN visible? | | |
-| Ephemeral public key present? | | |
-| UDM de-concealed it? (log) | | |
+| Protection scheme ID on the wire | – | – |
+| MSIN visible? | – | – |
+| Ephemeral public key present? | – | – |
+| UDM de-concealed it? (log) | – | – |
 
 ## Going further
 

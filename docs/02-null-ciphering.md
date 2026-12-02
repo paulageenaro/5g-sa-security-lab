@@ -39,9 +39,9 @@ Repeat the inspection. Which messages are now opaque? Which are still readable, 
 
 | | Run A (NEA0) | Run B (NEA2) |
 |---|---|---|
-| Selected NEA / NIA | | |
-| 5G-GUTI readable? | | |
-| UE IP readable in PDU Session Accept? | | |
-| Messages readable before SMC | | |
+| Selected NEA / NIA | – | – |
+| 5G-GUTI readable? | – | – |
+| UE IP readable in PDU Session Accept? | – | – |
+| Messages readable before SMC | – | – |
 
-**Write-up angle:** "Secure-by-default?" — what an operator must change, and how you would detect NEA0 selection from N2 monitoring.
+**Open question:** "Secure-by-default?" — what an operator must change, and how to detect NEA0 selection from N2 monitoring.

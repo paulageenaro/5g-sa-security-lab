@@ -21,11 +21,11 @@ docker compose logs amf ausf udm | grep -Ei "reject|fail|cannot|not found" | tai
 
 | | ue-rogue | ue-wrongkey |
 |---|---|---|
-| Last NAS message sent by the network | | |
-| 5GMM cause value | | |
-| Which NF detected the problem (AMF/AUSF/UDM/UDR)? | | |
-| Did the UE detect anything itself? (UERANSIM: `AUTN validation MAC mismatch`) | | |
+| Last NAS message sent by the network | – | – |
+| 5GMM cause value | – | – |
+| Which NF detected the problem (AMF/AUSF/UDM/UDR)? | – | – |
+| Did the UE detect anything itself? (UERANSIM: `AUTN validation MAC mismatch`) | – | – |
 
-**Key insight to explain:** in 5G-AKA the **UE also authenticates the network** (AUTN/MAC). With the wrong K, who notices first — the UE or the core? What does that imply for fake base stations?
+**Open question:** in 5G-AKA the **UE also authenticates the network** (AUTN/MAC). With the wrong K, who notices first — the UE or the core? What does that imply for fake base stations?
 
 **Detection idea:** a burst of Authentication Failure (cause #20 "MAC failure") or Registration Reject from one gNB is an IoC. Write it as a Wireshark/Zeek/Suricata rule.

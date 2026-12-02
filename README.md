@@ -53,12 +53,12 @@ Every interface crosses one Linux bridge (`br-5glab`), so **a single capture sho
 
 ## Key findings
 
-> Fill this section with **your own** measured results and link the relevant `.pcap` / screenshots.
+> Work in progress: results are added here as each scenario is run and documented.
 
-- **F-01 (Scenario 02):** _…_
-- **F-02 (Scenario 03):** _…_
-- **F-03 (Scenario 05):** _…_
-- **F-04 (Scenario 06):** _…_
+- **F-01 (Scenario 02):** pending
+- **F-02 (Scenario 03):** pending
+- **F-03 (Scenario 05):** pending
+- **F-04 (Scenario 06):** pending
 
 ## Quick start
 
@@ -89,7 +89,7 @@ config/ueransim/    gNB + UE profiles (baseline, SUCI, rogue, cloned, NTN)
 docker/             Dockerfiles pinned to upstream release tags
 scripts/            key generation, provisioning, SBI recon, NTN delay, status
 docs/               setup, one guide per scenario, Wireshark cheat-sheet, findings template
-captures/           your .pcap files (git-ignored except curated samples)
+captures/           local .pcap files (git-ignored except curated samples)
 ```
 
 ## Scope & ethics
@@ -114,4 +114,4 @@ Everything runs on an isolated Docker network against software I deploy myself. 
 
 ---
 
-**Author:** _Your Name_ — Telecommunications Engineering (MSc in progress) · interested in 5G/NTN security, satcom and cyber defence · [LinkedIn](https://linkedin.com/in/your-profile)
+**Author:** Paula Genaro — Telecommunications Engineering (MSc in progress) · interested in 5G/NTN security, satcom and cyber defence
