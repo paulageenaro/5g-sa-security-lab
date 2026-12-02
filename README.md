@@ -65,7 +65,7 @@ Every interface crosses one Linux bridge (`br-5glab`), so **a single capture sho
 Requirements: **Linux** host or VM (Ubuntu 22.04/24.04 recommended), Docker Engine + Compose v2, ~4 GB RAM, ~6 GB disk. The host kernel must support **SCTP** (needed by N2). WSL2 and Docker Desktop are *not* recommended — see [docs/00-setup.md](docs/00-setup.md).
 
 ```bash
-git clone https://github.com/<your-user>/5g-sa-security-lab.git
+git clone https://github.com/paulageenaro/5g-sa-security-lab.git
 cd 5g-sa-security-lab
 make setup        # loads sctp module, generates SUCI home-network keys
 make build        # builds Open5GS + UERANSIM images from pinned tags (~10-15 min, once)
